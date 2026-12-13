@@ -6,6 +6,8 @@ plugins {
 version = project.mod_version
 group = project.maven_group
 
+def distributionJar = "tiny-item-counters-v${mod_version}-forge+mc[${mc_range}].jar"
+
 base {
 	archivesName = 'tiny-item-counters-forge'
 }
@@ -70,6 +72,10 @@ gradle.projectsEvaluated {
 
 	tasks.named('jar') {
 		destinationDirectory = layout.buildDirectory.dir('tmp/baseJar')
+		archiveFileName = distributionJar
+	}
+	tasks.named('sourcesJar') {
+		archiveFileName = distributionJar.replace('.jar', '-sources.jar')
 	}
 
 	tasks.register('mergeVersionMixins', Zip) {

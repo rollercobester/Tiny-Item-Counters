@@ -47,13 +47,15 @@ gradle_path() {
 
 mod_jar() {
 	local project="$1"
-	local mod_version
-	mod_version=$(awk -F= '$1=="mod_version" { print $2 }' "$ROOT/gradle.properties")
+	local mod_version mc_range loader
+	mod_version=$(awk -F= '$1=="mod_version" { print $2; exit }' "$ROOT/gradle.properties")
+	mc_range=$(awk -F= '$1=="mc_range" { print $2; exit }' "$ROOT/gradle.properties")
 	if [[ "$project" == tiny-item-counters-forge ]]; then
-		printf '%s\n' "$ROOT/$project/build/libs/tiny-item-counters-forge-${mod_version}.jar"
+		loader=forge
 	else
-		printf '%s\n' "$ROOT/$project/build/libs/tiny-item-counters-${mod_version}.jar"
+		loader=fabric
 	fi
+	printf '%s\n' "$ROOT/$project/build/libs/tiny-item-counters-v${mod_version}-${loader}+mc[${mc_range}].jar"
 }
 
 loader=""
