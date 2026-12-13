@@ -81,3 +81,32 @@ publishing {
 		// Add repositories to publish to here.
 	}
 }
+
+// 26.x is unobfuscated, so the mod jar is the plain jar task.
+gradle.projectsEvaluated {
+	def compatJar = project(':compat264').tasks.named('jar')
+
+	tasks.named('jar') {
+		destinationDirectory = layout.buildDirectory.dir('tmp/baseJar')
+	}
+
+	tasks.register('mergeVersionMixins', Zip) {
+		group = 'build'
+		description = 'One jar for every 26 minor, with a conditional mixin for the 26.4 screen change.'
+		dependsOn tasks.named('jar'), compatJar
+		from({ zipTree(tasks.named('jar').get().archiveFile) })
+		from({ zipTree(compatJar.get().archiveFile) }) {
+			include 'qoby/tiny_item_counters/mixin/**'
+			include 'tiny-item-counters.compat264.mixins.json'
+			exclude 'META-INF/**'
+			exclude 'fabric.mod.json'
+		}
+		duplicatesStrategy = DuplicatesStrategy.FAIL
+		destinationDirectory = layout.buildDirectory.dir('libs')
+		archiveFileName = tasks.named('jar').flatMap { it.archiveFileName }
+	}
+
+	tasks.named('assemble') {
+		dependsOn tasks.named('mergeVersionMixins')
+	}
+}

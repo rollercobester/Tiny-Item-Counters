@@ -1,0 +1,35 @@
+plugins {
+	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+version = '0.0.0'
+group = 'qoby.tiny_item_counters'
+
+base {
+	archivesName = 'tiny-item-counters-compat264'
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:26.4"
+	implementation "net.fabricmc:fabric-loader:${loader_version}"
+}
+
+// Recompile the 26.1 item mixin here so a 26.4 signature change fails the build.
+// It is not packaged; the root project already ships that class.
+sourceSets.main.java.srcDir(rootProject.file('src/client/java/qoby/tiny_item_counters/mixin/client'))
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 25
+}
+
+java {
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
+}
+
+jar {
+	exclude 'qoby/tiny_item_counters/TinyItemCountersConfig.class'
+	exclude 'qoby/tiny_item_counters/ConfigScreen.class'
+	exclude 'qoby/tiny_item_counters/mixin/client/GuiGraphicsMixin.class'
+	exclude 'fabric.mod.json'
+}

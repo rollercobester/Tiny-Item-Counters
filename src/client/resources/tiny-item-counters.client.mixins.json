@@ -1,6 +1,7 @@
 {
 	"required": true,
 	"package": "qoby.tiny_item_counters.mixin.client",
+	"plugin": "qoby.tiny_item_counters.mixin.MinecraftVersionMixinPlugin",
 	"compatibilityLevel": "JAVA_21",
 	"refmap": "tiny-item-counters.client.refmap.json",
 	"client": [

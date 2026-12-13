@@ -7,8 +7,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 
-import java.lang.reflect.Field;
-import java.lang.reflect.Method;
 
 // 26.1+: Screen.render() replaced by Screen.extractRenderState(GuiGraphicsExtractor, ...)
 public class ConfigScreen extends Screen {
@@ -69,29 +67,34 @@ public class ConfigScreen extends Screen {
     }
 
     /**
-     * Minecraft 26.2 moved screen management from Minecraft to Minecraft.gui.
-     * Reflection keeps this class binary-compatible with both 26.1 and 26.2+.
+     * 26.1 closes through Minecraft.setScreen. 26.2 moved that onto Minecraft.gui,
+     * and 26.4 calls Minecraft.setScreenAndShow. Reflection covers each of those.
      */
     private void tinyItemCounters$setScreen(Screen screen) {
-        try {
-            Method setScreen = this.minecraft.getClass().getMethod("setScreen", Screen.class);
-            setScreen.invoke(this.minecraft, screen);
+        if (tinyItemCounters$invoke(this.minecraft, "setScreen", screen)
+                || tinyItemCounters$invoke(this.minecraft, "setScreenAndShow", screen)) {
             return;
-        } catch (ReflectiveOperationException ignored) {
-            // 26.2+ has no Minecraft#setScreen; resolve the screen manager below.
         }
 
         try {
-            Field guiField = this.minecraft.getClass().getField("gui");
-            Object gui = guiField.get(this.minecraft);
-
-            try {
-                gui.getClass().getMethod("setScreen", Screen.class).invoke(gui, screen);
-            } catch (NoSuchMethodException ignored) {
-                gui.getClass().getMethod("setScreenAndShow", Screen.class).invoke(gui, screen);
+            Object gui = this.minecraft.getClass().getField("gui").get(this.minecraft);
+            if (tinyItemCounters$invoke(gui, "setScreen", screen)
+                    || tinyItemCounters$invoke(gui, "setScreenAndShow", screen)) {
+                return;
             }
-        } catch (ReflectiveOperationException e) {
-            throw new IllegalStateException("Unable to close the Tiny Item Counters configuration screen", e);
+        } catch (ReflectiveOperationException ignored) {
+            // No gui screen manager on this version.
+        }
+
+        throw new IllegalStateException("Unable to close the Tiny Item Counters configuration screen");
+    }
+
+    private static boolean tinyItemCounters$invoke(Object target, String name, Screen screen) {
+        try {
+            target.getClass().getMethod(name, Screen.class).invoke(target, screen);
+            return true;
+        } catch (ReflectiveOperationException ignored) {
+            return false;
         }
     }
 

@@ -18,11 +18,15 @@
     {
       "config": "tiny-item-counters.client.mixins.json",
       "environment": "client"
+    },
+    {
+      "config": "tiny-item-counters.compat264.mixins.json",
+      "environment": "client"
     }
   ],
   "depends": {
     "fabricloader": ">=0.18.4",
-    "minecraft": ">=26.1 <26.4",
+    "minecraft": ">=26.1 <27",
     "java": ">=25",
     "fabric-api": "*"
   },

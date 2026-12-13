@@ -8,3 +8,6 @@ pluginManagement {
 		gradlePluginPortal()
 	}
 }
+
+include 'compat264'
+project(':compat264').projectDir = file('compat/26.4')
