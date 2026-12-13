@@ -13,7 +13,8 @@ public class TinyItemCounters {
 
 	public TinyItemCounters(ModContainer container) {
 		TinyItemCountersConfig.load();
-		IConfigScreenFactory factory = ConfigScreenFactory.create();
-		container.registerExtensionPoint(IConfigScreenFactory.class, () -> factory);
+		// Pass the instance, not a lambda: a lambda matches both the (Class, T) and the
+		// (Class, Supplier) overloads, which javac rejects as ambiguous.
+		container.registerExtensionPoint(IConfigScreenFactory.class, ConfigScreenFactory.create());
 	}
 }
