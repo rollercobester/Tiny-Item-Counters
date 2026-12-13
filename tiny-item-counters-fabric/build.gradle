@@ -6,8 +6,14 @@ plugins {
 version = project.mod_version
 group = project.maven_group
 
+def distributionJar = "tiny-item-counters-v${mod_version}-fabric+mc[${mc_range}].jar"
+
 base {
 	archivesName = project.archives_base_name
+}
+
+tasks.named('jar') {
+	archiveFileName = distributionJar
 }
 
 repositories {
@@ -100,6 +106,10 @@ gradle.projectsEvaluated {
 
 	tasks.named('remapJar') {
 		destinationDirectory = layout.buildDirectory.dir('tmp/remapJar')
+		archiveFileName = distributionJar
+	}
+	tasks.named('remapSourcesJar') {
+		archiveFileName = distributionJar.replace('.jar', '-sources.jar')
 	}
 
 	tasks.register('mergeVersionMixins', Zip) {

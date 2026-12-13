@@ -42,7 +42,7 @@ Forge:
 ./gradlew build
 ```
 
-Fabric's jar is `tiny-item-counters-fabric/build/libs/`. Forge's jar is `tiny-item-counters-forge/build/libs/`. Shared code is compiled against 1.21. The projects under each loader's `compat/` compile each mixin against the Minecraft version that introduced that drawing code, then the jars are merged. Forge never published a 1.21.2 build, so that mixin is compiled against Forge for 1.21.3.
+Fabric's jar is `tiny-item-counters-fabric/build/libs/tiny-item-counters-v1.0.2-fabric+mc[1.21-1.21.11].jar`. Forge's jar is `tiny-item-counters-forge/build/libs/tiny-item-counters-v1.0.2-forge+mc[1.21-1.21.11].jar`. Shared code is compiled against 1.21. The projects under each loader's `compat/` compile each mixin against the Minecraft version that introduced that drawing code, then the jars are merged. Forge never published a 1.21.2 build, so that mixin is compiled against Forge for 1.21.3.
 
 ## Testing
 
