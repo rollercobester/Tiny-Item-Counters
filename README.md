@@ -49,7 +49,7 @@ NeoForge:
 ./gradlew build
 ```
 
-Fabric's jar is `tiny-item-counters-fabric/build/libs/tiny-item-counters-v1.0.2-fabric+mc[26.1-26.4].jar`. Forge's jar is `tiny-item-counters-forge/build/libs/tiny-item-counters-v1.0.2-forge+mc[26.1-26.4].jar`. NeoForge's jar is `tiny-item-counters-neoforge/build/libs/tiny-item-counters-v1.0.2-neoforge+mc[26.1-26.4].jar`. Shared code is compiled against 26.1. Each loader's `compat/26.4` compiles the 26.4 screen mixin, and also recompiles the item mixin against 26.4 so a broken method signature fails the build. NeoForge has only beta builds for 26.1 and 26.4, so the NeoForge project compiles against the newest beta of each. NeoForge mod IDs can't contain hyphens, so the NeoForge mod ID is `tiny_item_counters`.
+Fabric's jar is `tiny-item-counters-fabric/build/libs/tiny-item-counters-v1.0.2-fabric+mc[26.1-26.4].jar`. Forge's jar is `tiny-item-counters-forge/build/libs/tiny-item-counters-v1.0.2-forge+mc[26.1-26.4].jar`. NeoForge's jar is `tiny-item-counters-neoforge/build/libs/tiny-item-counters-v1.0.2-neoforge+mc[26.1-26.4].jar`. Shared code is compiled against 26.1. Each loader's `compat/26.4` compiles the 26.4 screen mixin, and also recompiles the item mixin against 26.4 so a broken method signature fails the build. NeoForge has only beta builds for 26.1 and 26.4, so the NeoForge project compiles against the newest beta of each. Forge and NeoForge mod IDs can't contain hyphens, so on those loaders the mod ID is `tiny_item_counters`. Fabric keeps `tiny-item-counters`.
 
 ## Testing
 

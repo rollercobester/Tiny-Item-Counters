@@ -5,7 +5,7 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 
-// NeoForge mod IDs cannot contain '-', so the ID differs from the Fabric and Forge jars.
+// Forge and NeoForge mod IDs cannot contain '-', so the ID differs from the Fabric jar.
 // Assets keep the tiny-item-counters folder; nothing here looks them up by mod ID.
 @Mod(value = TinyItemCounters.MOD_ID, dist = Dist.CLIENT)
 public class TinyItemCounters {

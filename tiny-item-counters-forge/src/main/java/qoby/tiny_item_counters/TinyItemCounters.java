@@ -6,7 +6,7 @@ import net.minecraftforge.fml.loading.FMLEnvironment;
 
 @Mod(TinyItemCounters.MOD_ID)
 public class TinyItemCounters {
-	public static final String MOD_ID = "tiny-item-counters";
+	public static final String MOD_ID = "tiny_item_counters";
 
 	public TinyItemCounters() {
 		if (FMLEnvironment.dist == Dist.CLIENT) {
