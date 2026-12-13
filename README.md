@@ -44,6 +44,19 @@ Forge:
 
 Fabric's jar is `tiny-item-counters-fabric/build/libs/`. Forge's jar is `tiny-item-counters-forge/build/libs/`. Shared code is compiled against 1.21. The projects under each loader's `compat/` compile each mixin against the Minecraft version that introduced that drawing code, then the jars are merged. Forge never published a 1.21.2 build, so that mixin is compiled against Forge for 1.21.3.
 
+## Testing
+
+`./launch.sh` builds the merged jar and launches that Minecraft version with the loader and the dependencies that version needs (Fabric API and Mod Menu, or the Forge build for that minor). Each version keeps its own game directory, so worlds and options stay put between launches.
+
+```bash
+./launch.sh fabric 1.21.4
+./launch.sh forge 1.21.6
+./launch.sh --list
+./launch.sh fabric 1.21.4 --no-build
+```
+
+`--no-build` skips the jar rebuild and launches the jar already in `build/libs`. Forge has no 1.21.2 build; `./launch.sh forge 1.21.2` points at 1.21.3, which is the version that mixin is compiled against. The first launch of a version downloads the game, assets, and loader, and the game itself runs on Java 21. Logs and worlds are under `launch/fabric/runs/<version>` or `launch/forge/runs/<version>`. Dependency versions live in `launch/versions.properties`.
+
 ## License
 
 CC0-1.0

@@ -1,0 +1,52 @@
+plugins {
+	id 'net.fabricmc.fabric-loom-remap' version '1.15.5'
+}
+
+apply from: '../catalog.gradle'
+
+repositories {
+	maven {
+		name = 'Terraformers'
+		url = 'https://maven.terraformersmc.com/'
+	}
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${launchMc}"
+	mappings loom.officialMojangMappings()
+	modImplementation "net.fabricmc:fabric-loader:${launchLoader}"
+
+	// Already-intermediary jars. The production client puts this configuration on -Dfabric.addMods.
+	productionRuntimeMods "net.fabricmc.fabric-api:fabric-api:${launchFabricApi}"
+	productionRuntimeMods "com.terraformersmc:modmenu:${launchModMenu}"
+}
+
+def launcher = javaToolchains.launcherFor {
+	languageVersion = JavaLanguageVersion.of(21)
+}
+
+def modJarPath = findProperty('modJar')?.toString()
+
+// Loom registers remapJar in afterEvaluate, and the production task looks that task up
+// from its constructor. Registering here means the lookup happens after Loom has created it.
+afterEvaluate {
+	tasks.register('runGame', net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+		group = 'launch'
+		description = "Launch production Minecraft ${launchMc} with Fabric, Fabric API, and Mod Menu."
+
+		def modFile = modJarPath ? file(modJarPath) : null
+		// Replace the empty remapJar this project would otherwise add.
+		mods.setFrom(modFile == null ? [] : [modFile])
+		mods.from(configurations.named('productionRuntimeMods'))
+
+		runDir = layout.projectDirectory.dir("runs/${launchMc}")
+		useXVFB = false
+		javaLauncher = launcher
+
+		doFirst {
+			if (modFile == null || !modFile.isFile()) {
+				throw new GradleException("Pass -PmodJar pointing at the built Fabric jar. From the repo root: ./launch.sh fabric ${launchMc}")
+			}
+		}
+	}
+}
