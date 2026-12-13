@@ -1,0 +1,35 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="CC0-1.0"
+
+[[mods]]
+modId="tiny_item_counters"
+version="${version}"
+displayName="Tiny Item Counters"
+logoFile="assets/tiny-item-counters/icon.png"
+authors="qoby"
+description='''Scales down item stack count numbers in the hotbar and inventory. Supports all GUI scales with clean, non-warped rendering.'''
+
+# Each config applies only the mixin whose range contains the running game.
+[[mixins]]
+config="tiny-item-counters.compat121.mixins.json"
+
+[[mixins]]
+config="tiny-item-counters.compat1212.mixins.json"
+
+[[mixins]]
+config="tiny-item-counters.compat1216.mixins.json"
+
+[[dependencies.tiny_item_counters]]
+modId="neoforge"
+type="required"
+versionRange="[21.0,)"
+ordering="NONE"
+side="CLIENT"
+
+[[dependencies.tiny_item_counters]]
+modId="minecraft"
+type="required"
+versionRange="[1.21,1.22)"
+ordering="NONE"
+side="CLIENT"

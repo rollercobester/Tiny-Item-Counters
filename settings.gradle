@@ -37,3 +37,15 @@ project(':forgeCompatStub').projectDir = file('tiny-item-counters-forge/compat/s
 project(':forgeCompat121').projectDir = file('tiny-item-counters-forge/compat/1.21')
 project(':forgeCompat1212').projectDir = file('tiny-item-counters-forge/compat/1.21.2')
 project(':forgeCompat1216').projectDir = file('tiny-item-counters-forge/compat/1.21.6')
+
+include 'tiny-item-counters-neoforge'
+
+include 'neoforgeCompatStub'
+include 'neoforgeCompat121'
+include 'neoforgeCompat1212'
+include 'neoforgeCompat1216'
+
+project(':neoforgeCompatStub').projectDir = file('tiny-item-counters-neoforge/compat/stub')
+project(':neoforgeCompat121').projectDir = file('tiny-item-counters-neoforge/compat/1.21')
+project(':neoforgeCompat1212').projectDir = file('tiny-item-counters-neoforge/compat/1.21.2')
+project(':neoforgeCompat1216').projectDir = file('tiny-item-counters-neoforge/compat/1.21.6')

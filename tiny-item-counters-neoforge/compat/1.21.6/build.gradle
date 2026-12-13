@@ -1,0 +1,8 @@
+plugins {
+	id 'java'
+	id 'net.neoforged.moddev' version '2.0.150'
+}
+
+ext.compatNeoForge = neoforge_compat1216_version
+
+apply from: project(':tiny-item-counters-neoforge').file('compat/mixin-project.gradle')

@@ -1,0 +1,55 @@
+plugins {
+	id 'java'
+	id 'net.neoforged.moddev' version '2.0.150'
+}
+
+apply from: '../catalog.gradle'
+
+if (launchNeoForge == '-') {
+	throw new GradleException("NeoForge never published Minecraft ${launchMc}.")
+}
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(21)
+	}
+}
+
+def gameDir = layout.projectDirectory.dir("runs/${launchMc}")
+
+neoForge {
+	version = launchNeoForge
+
+	runs {
+		client {
+			client()
+			gameDirectory = project.file("runs/${launchMc}")
+			jvmArgument '-Xmx2G'
+		}
+	}
+}
+
+def modJarPath = findProperty('modJar')?.toString()
+
+tasks.register('installMod', Sync) {
+	group = 'launch'
+	description = "Copy the NeoForge jar into the ${launchMc} test instance."
+	into gameDir.dir('mods')
+	if (modJarPath) {
+		from(file(modJarPath))
+		rename { 'tiny-item-counters.jar' }
+	}
+}
+
+afterEvaluate {
+	tasks.named('runClient') {
+		dependsOn tasks.named('installMod')
+
+		doFirst {
+			def modFile = modJarPath ? file(modJarPath) : null
+			if (modFile == null || !modFile.isFile()) {
+				throw new GradleException("Pass -PmodJar pointing at the built NeoForge jar. From the repo root: ./launch.sh neoforge ${launchMc}")
+			}
+		}
+	}
+}

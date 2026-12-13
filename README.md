@@ -16,13 +16,14 @@ Minecraft 26.x is the `26` branch.
 | --- | --- |
 | Fabric | `tiny-item-counters-fabric` |
 | Forge | `tiny-item-counters-forge` |
+| NeoForge | `tiny-item-counters-neoforge` |
 
 ## Features
 
 - Smaller, cleaner item count text (e.g., "64", "16") in hotbar and inventory slots
 - Optional smaller durability bars
 - Supports all GUI scales (2, 3, 4, 5, etc.) with appropriate scaling
-- Config screen: Mod Menu on Fabric, the Forge mods screen on Forge
+- Config screen: Mod Menu on Fabric, the mods screen on Forge and NeoForge
 
 ## Installation
 
@@ -36,26 +37,32 @@ Forge:
 1. Install [Forge](https://files.minecraftforge.net/) for Minecraft 1.21 through 1.21.11
 2. Place `tiny-item-counters-forge`'s jar in your `.minecraft/mods` folder
 
+NeoForge:
+
+1. Install [NeoForge](https://neoforged.net/) for Minecraft 1.21 through 1.21.11
+2. Place `tiny-item-counters-neoforge`'s jar in your `.minecraft/mods` folder
+
 ## Building
 
 ```bash
 ./gradlew build
 ```
 
-Fabric's jar is `tiny-item-counters-fabric/build/libs/tiny-item-counters-v1.0.2-fabric+mc[1.21-1.21.11].jar`. Forge's jar is `tiny-item-counters-forge/build/libs/tiny-item-counters-v1.0.2-forge+mc[1.21-1.21.11].jar`. Shared code is compiled against 1.21. The projects under each loader's `compat/` compile each mixin against the Minecraft version that introduced that drawing code, then the jars are merged. Forge never published a 1.21.2 build, so that mixin is compiled against Forge for 1.21.3.
+Fabric's jar is `tiny-item-counters-fabric/build/libs/tiny-item-counters-v1.0.2-fabric+mc[1.21-1.21.11].jar`. Forge's jar is `tiny-item-counters-forge/build/libs/tiny-item-counters-v1.0.2-forge+mc[1.21-1.21.11].jar`. NeoForge's jar is `tiny-item-counters-neoforge/build/libs/tiny-item-counters-v1.0.2-neoforge+mc[1.21-1.21.11].jar`. Shared code is compiled against 1.21. The projects under each loader's `compat/` compile each mixin against the Minecraft version that introduced that drawing code, then the jars are merged. Forge never published a 1.21.2 build, so that mixin is compiled against Forge for 1.21.3. NeoForge only published betas for 1.21.2, so its 1.21.2 mixin is also compiled against 1.21.3, and its 1.21.6 mixin against the last 1.21.6 beta. NeoForge mod IDs can't contain hyphens, so the NeoForge mod ID is `tiny_item_counters`.
 
 ## Testing
 
-`./launch.sh` builds the merged jar and launches that Minecraft version with the loader and the dependencies that version needs (Fabric API and Mod Menu, or the Forge build for that minor). Each version keeps its own game directory, so worlds and options stay put between launches.
+`./launch.sh` builds the merged jar and launches that Minecraft version with the loader and the dependencies that version needs (Fabric API and Mod Menu, or the Forge or NeoForge build for that minor). Each version keeps its own game directory, so worlds and options stay put between launches.
 
 ```bash
 ./launch.sh fabric 1.21.4
 ./launch.sh forge 1.21.6
+./launch.sh neoforge 1.21.1
 ./launch.sh --list
 ./launch.sh fabric 1.21.4 --no-build
 ```
 
-`--no-build` skips the jar rebuild and launches the jar already in `build/libs`. Forge has no 1.21.2 build; `./launch.sh forge 1.21.2` points at 1.21.3, which is the version that mixin is compiled against. The first launch of a version downloads the game, assets, and loader, and the game itself runs on Java 21. Logs and worlds are under `launch/fabric/runs/<version>` or `launch/forge/runs/<version>`. Dependency versions live in `launch/versions.properties`.
+`--no-build` skips the jar rebuild and launches the jar already in `build/libs`. Forge has no 1.21.2 build; `./launch.sh forge 1.21.2` points at 1.21.3, which is the version that mixin is compiled against. The first launch of a version downloads the game, assets, and loader, and the game itself runs on Java 21. Logs and worlds are under `launch/<loader>/runs/<version>`. NeoForge for 1.21.2, 1.21.6, 1.21.7, and 1.21.9 only exists as betas, so those launches use the newest beta. Dependency versions live in `launch/versions.properties`.
 
 ## License
 

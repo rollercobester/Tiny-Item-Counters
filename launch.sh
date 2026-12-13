@@ -8,7 +8,7 @@ catalog="$ROOT/launch/versions.properties"
 
 usage() {
 	cat <<EOF
-Usage: ./launch.sh <fabric|forge> <version> [--no-build]
+Usage: ./launch.sh <fabric|forge|neoforge> <version> [--no-build]
        ./launch.sh --list
 
 Builds the merged jar, then launches that Minecraft version with the loader
@@ -18,6 +18,7 @@ directory under launch/<loader>/runs/.
 Examples:
   ./launch.sh fabric 1.21.4
   ./launch.sh forge 1.21.6
+  ./launch.sh neoforge 1.21.1
   ./launch.sh fabric 1.21.11 --no-build
 EOF
 }
@@ -26,13 +27,14 @@ list_versions() {
 	local loader
 	loader=$(awk -F= '$1=="loader" { print $2 }' "$catalog")
 	printf 'Fabric loader: %s\n\n' "$loader"
-	printf '%-10s %-22s %-16s %s\n' VERSION FABRIC_API MODMENU FORGE
+	printf '%-10s %-22s %-16s %-12s %s\n' VERSION FABRIC_API MODMENU FORGE NEOFORGE
 	awk -F= '
 		$1 == "" || $1 ~ /^#/ || $1 == "loader" { next }
 		{
 			n = split($2, bits, "|")
 			forge = (n >= 3 && bits[3] != "-" ? bits[3] : "(none)")
-			printf "%-10s %-22s %-16s %s\n", $1, bits[1], bits[2], forge
+			neoforge = (n >= 4 && bits[4] != "-" ? bits[4] : "(none)")
+			printf "%-10s %-22s %-16s %-12s %s\n", $1, bits[1], bits[2], forge, neoforge
 		}
 	' "$catalog"
 }
@@ -52,6 +54,8 @@ mod_jar() {
 	mc_range=$(awk -F= '$1=="mc_range" { print $2; exit }' "$ROOT/gradle.properties")
 	if [[ "$project" == tiny-item-counters-forge ]]; then
 		loader=forge
+	elif [[ "$project" == tiny-item-counters-neoforge ]]; then
+		loader=neoforge
 	else
 		loader=fabric
 	fi
@@ -75,9 +79,9 @@ for arg in "$@"; do
 		--no-build)
 			no_build=1
 			;;
-		fabric|forge)
+		fabric|forge|neoforge)
 			if [[ -n "$loader" ]]; then
-				echo "Pass one loader, fabric or forge." >&2
+				echo "Pass one loader: fabric, forge, or neoforge." >&2
 				usage >&2
 				exit 1
 			fi
@@ -107,7 +111,7 @@ if [[ -z "$entry" ]]; then
 	exit 1
 fi
 
-IFS='|' read -r _api _menu forge_ver <<<"$entry"
+IFS='|' read -r _api _menu forge_ver neoforge_ver <<<"$entry"
 if [[ "$loader" == forge && "$forge_ver" == "-" ]]; then
 	echo "Forge never published $version." >&2
 	echo "The mixin for that range is compiled against Forge 1.21.3. Test it with:" >&2
@@ -115,10 +119,19 @@ if [[ "$loader" == forge && "$forge_ver" == "-" ]]; then
 	exit 1
 fi
 
+if [[ "$loader" == neoforge && ( -z "${neoforge_ver:-}" || "$neoforge_ver" == "-" ) ]]; then
+	echo "NeoForge never published $version." >&2
+	exit 1
+fi
+
 if [[ "$loader" == fabric ]]; then
 	project=tiny-item-counters-fabric
 	task=runGame
 	launch_dir="$ROOT/launch/fabric"
+elif [[ "$loader" == neoforge ]]; then
+	project=tiny-item-counters-neoforge
+	task=runClient
+	launch_dir="$ROOT/launch/neoforge"
 else
 	project=tiny-item-counters-forge
 	task=runClient

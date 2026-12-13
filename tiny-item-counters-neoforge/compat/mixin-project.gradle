@@ -1,0 +1,25 @@
+version = '0.0.0'
+group = 'qoby.tiny_item_counters'
+
+base {
+	archivesName = 'tiny-item-counters-neoforge-' + project.name
+}
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(21)
+	}
+}
+
+neoForge {
+	version = compatNeoForge
+}
+
+dependencies {
+	compileOnly project(':neoforgeCompatStub')
+}
+
+tasks.withType(JavaCompile).configureEach {
+	options.encoding = 'UTF-8'
+	options.release = 21
+}
