@@ -4,10 +4,22 @@ pluginManagement {
 			name = 'Fabric'
 			url = 'https://maven.fabricmc.net/'
 		}
-		mavenCentral()
 		gradlePluginPortal()
+		mavenCentral()
 	}
 }
 
-include 'compat264'
-project(':compat264').projectDir = file('compat/26.4')
+plugins {
+	id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+}
+
+rootProject.name = 'tiny-item-counters'
+
+include 'tiny-item-counters-fabric'
+include 'tiny-item-counters-forge'
+
+include 'fabricCompat264'
+project(':fabricCompat264').projectDir = file('tiny-item-counters-fabric/compat/26.4')
+
+include 'forgeCompat264'
+project(':forgeCompat264').projectDir = file('tiny-item-counters-forge/compat/26.4')

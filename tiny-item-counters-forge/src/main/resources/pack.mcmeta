@@ -1,0 +1,7 @@
+{
+  "pack": {
+    "description": "Tiny Item Counters",
+    "min_format": [84, 0],
+    "max_format": [999, 0]
+  }
+}

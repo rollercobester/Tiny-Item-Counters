@@ -1,8 +1,8 @@
 # Tiny Item Counters
 
-A Fabric mod that scales down item stack count numbers in the hotbar and inventory.
+Scales down item stack count numbers in the hotbar and inventory.
 
-This branch is the **26** line. One jar runs on every 26 minor. Item counts use one mixin from 26.1 onward. Where a later minor changed the config screen, a conditional mixin plugin applies an extra mixin:
+This branch is the **26** line. One jar per loader runs on every 26 minor. Item counts use one mixin from 26.1 onward. Where a later minor changed the config screen, a conditional mixin plugin applies an extra mixin:
 
 | Running version | What changes |
 | --- | --- |
@@ -13,17 +13,29 @@ Closing the config screen is done with reflection, so 26.1 (`Minecraft.setScreen
 
 Minecraft 1.21.x is the `1.21` branch.
 
+| Loader | Project |
+| --- | --- |
+| Fabric | `tiny-item-counters-fabric` |
+| Forge | `tiny-item-counters-forge` |
+
 ## Features
 
 - Smaller, cleaner item count text (e.g., "64", "16") in hotbar and inventory slots
 - Optional smaller durability bars
 - Supports all GUI scales (2, 3, 4, 5, etc.) with appropriate scaling
-- Mod Menu config screen
+- Config screen: Mod Menu on Fabric, the Forge mods screen on Forge
 
 ## Installation
 
+Fabric:
+
 1. Install [Fabric Loader](https://fabricmc.net/use/) and [Fabric API](https://modrinth.com/mod/fabric-api) for Minecraft 26.1 or newer
-2. Place the mod JAR in your `.minecraft/mods` folder
+2. Place `tiny-item-counters-fabric`'s jar in your `.minecraft/mods` folder
+
+Forge:
+
+1. Install [Forge](https://files.minecraftforge.net/) for Minecraft 26.1 or newer
+2. Place `tiny-item-counters-forge`'s jar in your `.minecraft/mods` folder
 
 ## Building
 
@@ -31,7 +43,7 @@ Minecraft 1.21.x is the `1.21` branch.
 ./gradlew build
 ```
 
-The mod JAR will be in `build/libs/`. Shared code is compiled against 26.1. `compat/26.4` compiles the 26.4 screen mixin, and also recompiles the item mixin against 26.4 so a broken method signature fails the build.
+Fabric's jar is `tiny-item-counters-fabric/build/libs/`. Forge's jar is `tiny-item-counters-forge/build/libs/`. Shared code is compiled against 26.1. Each loader's `compat/26.4` compiles the 26.4 screen mixin, and also recompiles the item mixin against 26.4 so a broken method signature fails the build.
 
 ## License
 

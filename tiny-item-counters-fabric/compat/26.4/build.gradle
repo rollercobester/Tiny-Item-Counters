@@ -16,7 +16,7 @@ dependencies {
 
 // Recompile the 26.1 item mixin here so a 26.4 signature change fails the build.
 // It is not packaged; the root project already ships that class.
-sourceSets.main.java.srcDir(rootProject.file('src/client/java/qoby/tiny_item_counters/mixin/client'))
+sourceSets.main.java.srcDir(project(':tiny-item-counters-fabric').file('src/client/java/qoby/tiny_item_counters/mixin/client'))
 
 tasks.withType(JavaCompile).configureEach {
 	it.options.release = 25

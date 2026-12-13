@@ -1,0 +1,93 @@
+plugins {
+	id 'java'
+	id 'net.minecraftforge.gradle' version '[7.0.29,8)'
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+	archivesName = 'tiny-item-counters-forge'
+}
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(25)
+	}
+	withSourcesJar()
+}
+
+minecraft {
+	runs {
+		configureEach {
+			workingDir = layout.projectDirectory.dir('run')
+			args '--mixin.config=tiny-item-counters.client.mixins.json', '--mixin.config=tiny-item-counters.compat264.mixins.json'
+		}
+		register('client')
+	}
+}
+
+repositories {
+	minecraft.mavenizer(it)
+	maven fg.forgeMaven
+	maven fg.minecraftLibsMaven
+	mavenCentral()
+}
+
+dependencies {
+	implementation minecraft.dependency("net.minecraftforge:forge:${minecraft_version}-${forge_version}")
+}
+
+processResources {
+	inputs.property 'version', project.version
+
+	filesMatching('META-INF/mods.toml') {
+		expand 'version': project.version
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	options.encoding = 'UTF-8'
+	options.release = 25
+}
+
+jar {
+	manifest {
+		attributes(
+			'MixinConfigs': 'tiny-item-counters.client.mixins.json,tiny-item-counters.compat264.mixins.json',
+			'Implementation-Version': project.version
+		)
+	}
+
+	from(rootProject.file('LICENSE')) {
+		rename { "${it}_${project.base.archivesName}" }
+	}
+}
+
+// 26.x is unobfuscated, so the mod jar is the plain jar task.
+gradle.projectsEvaluated {
+	def compatJar = project(':forgeCompat264').tasks.named('jar')
+
+	tasks.named('jar') {
+		destinationDirectory = layout.buildDirectory.dir('tmp/baseJar')
+	}
+
+	tasks.register('mergeVersionMixins', Zip) {
+		group = 'build'
+		description = 'One jar for every 26 minor, with a conditional mixin for the 26.4 screen change.'
+		dependsOn tasks.named('jar'), compatJar
+		from({ zipTree(tasks.named('jar').get().archiveFile) })
+		from({ zipTree(compatJar.get().archiveFile) }) {
+			include 'qoby/tiny_item_counters/mixin/**'
+			include 'tiny-item-counters.compat264.mixins.json'
+			exclude 'META-INF/**'
+		}
+		duplicatesStrategy = DuplicatesStrategy.FAIL
+		destinationDirectory = layout.buildDirectory.dir('libs')
+		archiveFileName = tasks.named('jar').flatMap { it.archiveFileName }
+	}
+
+	tasks.named('assemble') {
+		dependsOn tasks.named('mergeVersionMixins')
+	}
+}

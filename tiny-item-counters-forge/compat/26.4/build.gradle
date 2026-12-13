@@ -1,0 +1,46 @@
+plugins {
+	id 'java'
+	id 'net.minecraftforge.gradle' version '[7.0.29,8)'
+}
+
+version = '0.0.0'
+group = 'qoby.tiny_item_counters'
+
+base {
+	archivesName = 'tiny-item-counters-forge-compat264'
+}
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(25)
+	}
+}
+
+minecraft {
+}
+
+repositories {
+	minecraft.mavenizer(it)
+	maven fg.forgeMaven
+	maven fg.minecraftLibsMaven
+	mavenCentral()
+}
+
+dependencies {
+	implementation minecraft.dependency("net.minecraftforge:forge:${forge_compat264_minecraft}-${forge_compat264_version}")
+}
+
+// Recompile the 26.1 item mixin here so a 26.4 signature change fails the build.
+// It is not packaged; the forge project already ships that class.
+sourceSets.main.java.srcDir(project(':tiny-item-counters-forge').file('src/main/java/qoby/tiny_item_counters/mixin/client'))
+
+tasks.withType(JavaCompile).configureEach {
+	options.encoding = 'UTF-8'
+	options.release = 25
+}
+
+jar {
+	exclude 'qoby/tiny_item_counters/TinyItemCountersConfig.class'
+	exclude 'qoby/tiny_item_counters/ConfigScreen.class'
+	exclude 'qoby/tiny_item_counters/mixin/client/GuiGraphicsMixin.class'
+}
