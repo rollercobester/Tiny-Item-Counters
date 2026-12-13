@@ -25,9 +25,6 @@ configurations {
 		canBeConsumed = false
 		transitive = false
 	}
-	fabricLoaderFiles {
-		canBeConsumed = false
-	}
 }
 
 dependencies {
@@ -51,8 +48,6 @@ dependencies {
 
 	quiltMods "net.fabricmc.fabric-api:fabric-api:${launchFabricApi}"
 	quiltMods "com.terraformersmc:modmenu:${launchModMenu}"
-	// The Fabric loader version Loom resolves; its files are taken off the classpath.
-	fabricLoaderFiles "net.fabricmc:fabric-loader:${launchLoader}"
 }
 
 def launcher = javaToolchains.launcherFor {
@@ -76,6 +71,19 @@ tasks.register('installMods', Sync) {
 	}
 }
 
+// Fabric Loader and the libraries it ships, which Loom puts on the classpath through
+// more than one configuration. Quilt Loader brings its own copies. Two copies of Mixin
+// on the classpath make Knot load mod-side mixin plugins against the wrong one, and
+// every IMixinConfigPlugin (MixinExtras' included) fails with a ClassCastException.
+def fabricLoaderLibraries = ['net.fabricmc/fabric-loader/', 'net.fabricmc/sponge-mixin/', 'org.ow2.asm/', 'io.github.llamalad7/']
+def isFabricLoaderLibrary = { File file ->
+	def path = file.path.replace('\\', '/')
+	def name = file.name
+	fabricLoaderLibraries.any { path.contains("/${it}") } ||
+		name.startsWith('fabric-loader-') || name.startsWith('sponge-mixin-') || name.startsWith('mixinextras-') ||
+		name ==~ /asm(-[a-z]+)?-\d.*\.jar/
+}
+
 // Loom's production task keeps its classpath and main class internal.
 def internalProperty = { task, String getter ->
 	def method = net.fabricmc.loom.task.prod.AbstractProductionRunTask.getDeclaredMethod(getter)
@@ -95,14 +103,12 @@ afterEvaluate {
 		// Nothing on -Dfabric.addMods; installMods put the mods in the mods folder.
 		mods.setFrom([])
 
-		// Swap Fabric Loader and its libraries for Quilt Loader's. Quilt's libraries go
-		// first so its Mixin and ASM win over any copy that is left.
+		// Swap Fabric Loader and its libraries for Quilt Loader's.
 		def classpath = internalProperty(delegate, 'getClasspath')
 		def loomSources = new ArrayList(classpath.from)
-		def fabricLoader = configurations.named('fabricLoaderFiles')
 		classpath.setFrom(
 			configurations.named('quiltLoader'),
-			files(loomSources).filter { !fabricLoader.get().files.contains(it) }
+			files(loomSources).filter { !isFabricLoaderLibrary(it) }
 		)
 		internalProperty(delegate, 'getMainClass').set('org.quiltmc.loader.impl.launch.knot.KnotClient')
 		jvmArgs.addAll('-XX:+UnlockDiagnosticVMOptions', '-XX:-UseBASE64Intrinsics')
