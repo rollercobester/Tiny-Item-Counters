@@ -8,3 +8,13 @@ pluginManagement {
 		gradlePluginPortal()
 	}
 }
+
+include 'compatStub'
+include 'compat121'
+include 'compat1212'
+include 'compat1216'
+
+project(':compatStub').projectDir = file('compat/stub')
+project(':compat121').projectDir = file('compat/1.21')
+project(':compat1212').projectDir = file('compat/1.21.2')
+project(':compat1216').projectDir = file('compat/1.21.6')

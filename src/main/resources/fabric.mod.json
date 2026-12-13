@@ -16,13 +16,21 @@
   },
   "mixins": [
     {
-      "config": "tiny-item-counters.client.mixins.json",
+      "config": "tiny-item-counters.compat121.mixins.json",
+      "environment": "client"
+    },
+    {
+      "config": "tiny-item-counters.compat1212.mixins.json",
+      "environment": "client"
+    },
+    {
+      "config": "tiny-item-counters.compat1216.mixins.json",
       "environment": "client"
     }
   ],
   "depends": {
     "fabricloader": ">=0.18.4",
-    "minecraft": ">=1.21 <=1.21.1",
+    "minecraft": ">=1.21 <1.22",
     "java": ">=21",
     "fabric-api": "*"
   },

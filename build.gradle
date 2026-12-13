@@ -87,3 +87,41 @@ publishing {
 		// retrieving dependencies.
 	}
 }
+
+def versionMixinProjects = [':compat121', ':compat1212', ':compat1216']
+
+versionMixinProjects.each { path ->
+	sourceSets.client.runtimeClasspath += project(path).sourceSets.main.output
+}
+
+// Loom registers remapJar during afterEvaluate, so wait until every project has done that.
+gradle.projectsEvaluated {
+	def compatRemapJars = versionMixinProjects.collect { project(it).tasks.named('remapJar') }
+
+	tasks.named('remapJar') {
+		destinationDirectory = layout.buildDirectory.dir('tmp/remapJar')
+	}
+
+	tasks.register('mergeVersionMixins', Zip) {
+		group = 'build'
+		description = 'One jar for every 1.21 minor, with a conditional mixin per break.'
+		dependsOn tasks.named('remapJar'), compatRemapJars
+		from({ zipTree(tasks.named('remapJar').get().archiveFile) })
+		compatRemapJars.each { remap ->
+			from({ zipTree(remap.get().archiveFile) }) {
+				include 'qoby/tiny_item_counters/mixin/**'
+				include '**/*compat*.mixins.json'
+				include '**/*compat*.refmap.json'
+				exclude 'META-INF/**'
+				exclude 'fabric.mod.json'
+			}
+		}
+		duplicatesStrategy = DuplicatesStrategy.FAIL
+		destinationDirectory = layout.buildDirectory.dir('libs')
+		archiveFileName = tasks.named('remapJar').flatMap { it.archiveFileName }
+	}
+
+	tasks.named('assemble') {
+		dependsOn tasks.named('mergeVersionMixins')
+	}
+}

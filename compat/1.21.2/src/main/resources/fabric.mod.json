@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "id": "tiny-item-counters-compat1212",
+  "version": "0.0.0",
+  "name": "Tiny Item Counters 1.21.2 mixin",
+  "environment": "client"
+}
