@@ -17,4 +17,5 @@ ext.launchMc = requested
 ext.launchFabricApi = bits[0]
 ext.launchModMenu = bits[1]
 ext.launchForge = bits.length > 2 ? bits[2] : '-'
+ext.launchNeoForge = bits.length > 3 ? bits[3] : '-'
 ext.launchLoader = catalog.getProperty('loader')

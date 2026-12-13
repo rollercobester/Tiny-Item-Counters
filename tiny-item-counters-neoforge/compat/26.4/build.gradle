@@ -1,0 +1,36 @@
+plugins {
+	id 'java'
+	id 'net.neoforged.moddev' version '2.0.150'
+}
+
+version = '0.0.0'
+group = 'qoby.tiny_item_counters'
+
+base {
+	archivesName = 'tiny-item-counters-neoforge-compat264'
+}
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(25)
+	}
+}
+
+neoForge {
+	version = project.neoforge_compat264_version
+}
+
+// Recompile the 26.1 item mixin here so a 26.4 signature change fails the build.
+// It is not packaged; the neoforge project already ships that class.
+sourceSets.main.java.srcDir(project(':tiny-item-counters-neoforge').file('src/main/java/qoby/tiny_item_counters/mixin/client'))
+
+tasks.withType(JavaCompile).configureEach {
+	options.encoding = 'UTF-8'
+	options.release = 25
+}
+
+jar {
+	exclude 'qoby/tiny_item_counters/TinyItemCountersConfig.class'
+	exclude 'qoby/tiny_item_counters/ConfigScreen.class'
+	exclude 'qoby/tiny_item_counters/mixin/client/GuiGraphicsMixin.class'
+}

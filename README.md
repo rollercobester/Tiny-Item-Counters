@@ -17,13 +17,14 @@ Minecraft 1.21.x is the `1.21` branch.
 | --- | --- |
 | Fabric | `tiny-item-counters-fabric` |
 | Forge | `tiny-item-counters-forge` |
+| NeoForge | `tiny-item-counters-neoforge` |
 
 ## Features
 
 - Smaller, cleaner item count text (e.g., "64", "16") in hotbar and inventory slots
 - Optional smaller durability bars
 - Supports all GUI scales (2, 3, 4, 5, etc.) with appropriate scaling
-- Config screen: Mod Menu on Fabric, the Forge mods screen on Forge
+- Config screen: Mod Menu on Fabric, the mods screen on Forge and NeoForge
 
 ## Installation
 
@@ -37,26 +38,32 @@ Forge:
 1. Install [Forge](https://files.minecraftforge.net/) for Minecraft 26.1 or newer
 2. Place `tiny-item-counters-forge`'s jar in your `.minecraft/mods` folder
 
+NeoForge:
+
+1. Install [NeoForge](https://neoforged.net/) for Minecraft 26.1 or newer
+2. Place `tiny-item-counters-neoforge`'s jar in your `.minecraft/mods` folder
+
 ## Building
 
 ```bash
 ./gradlew build
 ```
 
-Fabric's jar is `tiny-item-counters-fabric/build/libs/tiny-item-counters-v1.0.2-fabric+mc[26.1-26.4].jar`. Forge's jar is `tiny-item-counters-forge/build/libs/tiny-item-counters-v1.0.2-forge+mc[26.1-26.4].jar`. Shared code is compiled against 26.1. Each loader's `compat/26.4` compiles the 26.4 screen mixin, and also recompiles the item mixin against 26.4 so a broken method signature fails the build.
+Fabric's jar is `tiny-item-counters-fabric/build/libs/tiny-item-counters-v1.0.2-fabric+mc[26.1-26.4].jar`. Forge's jar is `tiny-item-counters-forge/build/libs/tiny-item-counters-v1.0.2-forge+mc[26.1-26.4].jar`. NeoForge's jar is `tiny-item-counters-neoforge/build/libs/tiny-item-counters-v1.0.2-neoforge+mc[26.1-26.4].jar`. Shared code is compiled against 26.1. Each loader's `compat/26.4` compiles the 26.4 screen mixin, and also recompiles the item mixin against 26.4 so a broken method signature fails the build. NeoForge has only beta builds for 26.1 and 26.4, so the NeoForge project compiles against the newest beta of each. NeoForge mod IDs can't contain hyphens, so the NeoForge mod ID is `tiny_item_counters`.
 
 ## Testing
 
-`./launch.sh` builds the merged jar and launches that Minecraft version with the loader and the dependencies that version needs (Fabric API and Mod Menu, or the Forge build for that minor). Each version keeps its own game directory, so worlds and options stay put between launches.
+`./launch.sh` builds the merged jar and launches that Minecraft version with the loader and the dependencies that version needs (Fabric API and Mod Menu, or the Forge or NeoForge build for that minor). Each version keeps its own game directory, so worlds and options stay put between launches.
 
 ```bash
 ./launch.sh fabric 26.1
 ./launch.sh forge 26.4
+./launch.sh neoforge 26.2
 ./launch.sh --list
 ./launch.sh fabric 26.1 --no-build
 ```
 
-`--no-build` skips the jar rebuild and launches the jar already in `build/libs`. The first launch of a version downloads the game, assets, and loader, and the game itself runs on Java 25. Logs and worlds are under `launch/fabric/runs/<version>` or `launch/forge/runs/<version>`. Dependency versions live in `launch/versions.properties`. Mod Menu has no stable 26.4 build yet, so that launch uses `22.0.0-rc.1`.
+`--no-build` skips the jar rebuild and launches the jar already in `build/libs`. The first launch of a version downloads the game, assets, and loader, and the game itself runs on Java 25. Logs and worlds are under `launch/<loader>/runs/<version>`. Dependency versions live in `launch/versions.properties`. Mod Menu has no stable 26.4 build yet, so that launch uses `22.0.0-rc.1`. NeoForge for 26.1, 26.1.1, and 26.4 only exists as betas, so those launches use the newest beta.
 
 ## License
 

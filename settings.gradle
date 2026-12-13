@@ -23,3 +23,8 @@ project(':fabricCompat264').projectDir = file('tiny-item-counters-fabric/compat/
 
 include 'forgeCompat264'
 project(':forgeCompat264').projectDir = file('tiny-item-counters-forge/compat/26.4')
+
+include 'tiny-item-counters-neoforge'
+
+include 'neoforgeCompat264'
+project(':neoforgeCompat264').projectDir = file('tiny-item-counters-neoforge/compat/26.4')

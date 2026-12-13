@@ -1,0 +1,30 @@
+license="CC0-1.0"
+
+[[mods]]
+modId="tiny_item_counters"
+version="${version}"
+displayName="Tiny Item Counters"
+logoFile="assets/tiny-item-counters/icon.png"
+authors="qoby"
+description='''Scales down item stack count numbers in the hotbar and inventory. Supports all GUI scales with clean, non-warped rendering.'''
+
+[[mixins]]
+config="tiny-item-counters.client.mixins.json"
+
+# Applied only on 26.4 and later, where Screen.extractRenderState changed.
+[[mixins]]
+config="tiny-item-counters.compat264.mixins.json"
+
+[[dependencies.tiny_item_counters]]
+modId="neoforge"
+type="required"
+versionRange="[26.1,)"
+ordering="NONE"
+side="CLIENT"
+
+[[dependencies.tiny_item_counters]]
+modId="minecraft"
+type="required"
+versionRange="[26.1,27)"
+ordering="NONE"
+side="CLIENT"

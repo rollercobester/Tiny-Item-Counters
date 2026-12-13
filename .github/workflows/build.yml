@@ -30,3 +30,4 @@ jobs:
           path: |
             tiny-item-counters-fabric/build/libs/
             tiny-item-counters-forge/build/libs/
+            tiny-item-counters-neoforge/build/libs/
