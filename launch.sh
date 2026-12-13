@@ -147,4 +147,24 @@ if [[ -z "$jar" || ! -f "$jar" ]]; then
 fi
 
 echo "Launching $loader $version with $(basename "$jar")"
-./gradlew -p "$(gradle_path "$launch_dir")" "$task" "-Pmc=$version" "-PmodJar=$(gradle_path "$jar")"
+run_args=(-p "$(gradle_path "$launch_dir")" "$task" "-Pmc=$version" "-PmodJar=$(gradle_path "$jar")")
+
+# Forge's launcher downloads the game assets itself and stops at the first file
+# that fails, for example when Mojang's server closes the connection (HTTP/2
+# GOAWAY). Files it already fetched stay cached, so a retry picks up where it
+# stopped. Only that failure is retried; a crash in the game is not.
+max_attempts=5
+log=$(mktemp)
+trap 'rm -f "$log"' EXIT
+for ((attempt = 1; ; attempt++)); do
+	set +e
+	./gradlew "${run_args[@]}" 2>&1 | tee "$log"
+	status=${PIPESTATUS[0]}
+	set -e
+	if [[ $status -eq 0 ]] || ! grep -q 'launcher\.DownloadAssets' "$log" || ((attempt >= max_attempts)); then
+		exit "$status"
+	fi
+	echo >&2
+	echo "Asset download failed (attempt $attempt of $max_attempts). Retrying; downloaded assets are kept." >&2
+	echo >&2
+done
