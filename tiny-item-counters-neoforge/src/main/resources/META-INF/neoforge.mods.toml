@@ -4,6 +4,9 @@ license="CC0-1.0"
 modId="tiny_item_counters"
 version="${version}"
 displayName="Tiny Item Counters"
+# NeoForge 26.2 replaced logoFile with iconFile/bannerFile and warns when logoFile is
+# the only one set. NeoForge 26.1 only reads logoFile, so both stay. The icon is square.
+iconFile="assets/tiny-item-counters/icon.png"
 logoFile="assets/tiny-item-counters/icon.png"
 authors="qoby"
 description='''Scales down item stack count numbers in the hotbar and inventory. Supports all GUI scales with clean, non-warped rendering.'''
