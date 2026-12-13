@@ -45,6 +45,19 @@ Forge:
 
 Fabric's jar is `tiny-item-counters-fabric/build/libs/`. Forge's jar is `tiny-item-counters-forge/build/libs/`. Shared code is compiled against 26.1. Each loader's `compat/26.4` compiles the 26.4 screen mixin, and also recompiles the item mixin against 26.4 so a broken method signature fails the build.
 
+## Testing
+
+`./launch.sh` builds the merged jar and launches that Minecraft version with the loader and the dependencies that version needs (Fabric API and Mod Menu, or the Forge build for that minor). Each version keeps its own game directory, so worlds and options stay put between launches.
+
+```bash
+./launch.sh fabric 26.1
+./launch.sh forge 26.4
+./launch.sh --list
+./launch.sh fabric 26.1 --no-build
+```
+
+`--no-build` skips the jar rebuild and launches the jar already in `build/libs`. The first launch of a version downloads the game, assets, and loader, and the game itself runs on Java 25. Logs and worlds are under `launch/fabric/runs/<version>` or `launch/forge/runs/<version>`. Dependency versions live in `launch/versions.properties`. Mod Menu has no stable 26.4 build yet, so that launch uses `22.0.0-rc.1`.
+
 ## License
 
 CC0-1.0

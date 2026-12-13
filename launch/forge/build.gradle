@@ -1,0 +1,67 @@
+plugins {
+	id 'java'
+	id 'net.minecraftforge.gradle' version '[7.0.29,8)'
+}
+
+apply from: '../catalog.gradle'
+
+if (launchForge == '-') {
+	throw new GradleException("Forge never published Minecraft ${launchMc}.")
+}
+
+def launcher = javaToolchains.launcherFor {
+	languageVersion = JavaLanguageVersion.of(25)
+}
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(25)
+	}
+}
+
+minecraft {
+	runs {
+		register('client') {
+			workingDir = layout.projectDirectory.dir("runs/${launchMc}")
+			maxHeapSize = '2G'
+		}
+	}
+}
+
+repositories {
+	minecraft.mavenizer(it)
+	maven fg.forgeMaven
+	maven fg.minecraftLibsMaven
+	mavenCentral()
+}
+
+dependencies {
+	implementation minecraft.dependency("net.minecraftforge:forge:${launchMc}-${launchForge}")
+}
+
+def modJarPath = findProperty('modJar')?.toString()
+def modsDir = layout.projectDirectory.dir("runs/${launchMc}/mods")
+
+tasks.register('installMod', Sync) {
+	group = 'launch'
+	description = "Copy the Forge jar into the ${launchMc} test instance."
+	into modsDir
+	if (modJarPath) {
+		from(file(modJarPath))
+		rename { 'tiny-item-counters.jar' }
+	}
+}
+
+afterEvaluate {
+	tasks.named('runClient', JavaExec) {
+		dependsOn tasks.named('installMod')
+		javaLauncher = launcher
+
+		doFirst {
+			def modFile = modJarPath ? file(modJarPath) : null
+			if (modFile == null || !modFile.isFile()) {
+				throw new GradleException("Pass -PmodJar pointing at the built Forge jar. From the repo root: ./launch.sh forge ${launchMc}")
+			}
+		}
+	}
+}

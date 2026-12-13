@@ -32,6 +32,9 @@ bin/
 
 run/
 
+# per-version game directories created by ./launch.sh
+launch/**/runs/
+
 # java
 
 hs_err_*.log

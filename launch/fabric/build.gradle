@@ -1,0 +1,53 @@
+plugins {
+	// 26.1+ is unobfuscated, same plugin as the mod project.
+	id 'net.fabricmc.fabric-loom' version '1.20.2'
+}
+
+apply from: '../catalog.gradle'
+
+repositories {
+	maven {
+		name = 'Terraformers'
+		url = 'https://maven.terraformersmc.com/'
+	}
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${launchMc}"
+	implementation "net.fabricmc:fabric-loader:${launchLoader}"
+
+	// The production client puts this configuration on -Dfabric.addMods.
+	productionRuntimeMods "net.fabricmc.fabric-api:fabric-api:${launchFabricApi}"
+	productionRuntimeMods "com.terraformersmc:modmenu:${launchModMenu}"
+}
+
+def launcher = javaToolchains.launcherFor {
+	languageVersion = JavaLanguageVersion.of(25)
+}
+
+def modJarPath = findProperty('modJar')?.toString()
+
+// The production task looks up downloadAssets from its constructor, and Loom registers
+// that task during afterEvaluate.
+afterEvaluate {
+	tasks.register('runGame', net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+		group = 'launch'
+		description = "Launch production Minecraft ${launchMc} with Fabric, Fabric API, and Mod Menu."
+
+		def modFile = modJarPath ? file(modJarPath) : null
+		// Replace the empty jar this project would otherwise add.
+		mods.setFrom(modFile == null ? [] : [modFile])
+		mods.from(configurations.named('productionRuntimeMods'))
+
+		minecraftVersion = launchMc
+		runDir = layout.projectDirectory.dir("runs/${launchMc}")
+		useXVFB = false
+		javaLauncher = launcher
+
+		doFirst {
+			if (modFile == null || !modFile.isFile()) {
+				throw new GradleException("Pass -PmodJar pointing at the built Fabric jar. From the repo root: ./launch.sh fabric ${launchMc}")
+			}
+		}
+	}
+}

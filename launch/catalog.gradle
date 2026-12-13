@@ -1,0 +1,20 @@
+def catalog = new Properties()
+file('../versions.properties').withInputStream { catalog.load(it) }
+
+def requested = findProperty('mc')?.toString()
+if (!requested) {
+	throw new GradleException('Pass -Pmc=<version>, for example -Pmc=26.1. From the repo root: ./launch.sh fabric 26.1')
+}
+
+def entry = catalog.getProperty(requested)
+if (entry == null) {
+	def known = catalog.stringPropertyNames().findAll { it != 'loader' }.sort()
+	throw new GradleException("No launch data for Minecraft ${requested}. Known versions: ${known.join(', ')}")
+}
+
+def bits = entry.split(/\|/, -1)
+ext.launchMc = requested
+ext.launchFabricApi = bits[0]
+ext.launchModMenu = bits[1]
+ext.launchForge = bits.length > 2 ? bits[2] : '-'
+ext.launchLoader = catalog.getProperty('loader')
