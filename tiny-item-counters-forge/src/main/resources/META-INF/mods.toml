@@ -4,21 +4,21 @@ license="CC0-1.0"
 clientSideOnly=true
 
 [[mods]]
-modId="tiny-item-counters"
+modId="tiny_item_counters"
 version="${version}"
 displayName="Tiny Item Counters"
 logoFile="assets/tiny-item-counters/icon.png"
 authors="qoby"
 description='''Scales down item stack count numbers in the hotbar and inventory. Supports all GUI scales with clean, non-warped rendering.'''
 
-[[dependencies.tiny-item-counters]]
+[[dependencies.tiny_item_counters]]
 modId="forge"
 mandatory=true
 versionRange="[51,62)"
 ordering="NONE"
 side="BOTH"
 
-[[dependencies.tiny-item-counters]]
+[[dependencies.tiny_item_counters]]
 modId="minecraft"
 mandatory=true
 versionRange="[1.21,1.22)"
