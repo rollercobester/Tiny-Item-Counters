@@ -9,7 +9,7 @@ dependencies {
 	minecraft "com.mojang:minecraft:${compatMinecraft}"
 	mappings loom.officialMojangMappings()
 	modImplementation "net.fabricmc:fabric-loader:${loader_version}"
-	compileOnly project(':compatStub')
+	compileOnly project(':fabricCompatStub')
 }
 
 tasks.withType(JavaCompile).configureEach {

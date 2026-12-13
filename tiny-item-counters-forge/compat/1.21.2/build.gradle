@@ -1,0 +1,10 @@
+plugins {
+	id 'java'
+	id 'net.minecraftforge.gradle' version '[7.0.29,8)'
+}
+
+// Forge never published a 1.21.2 build. 1.21.3 is the first Forge release in this drawing range.
+ext.compatMinecraft = forge_compat1212_minecraft
+ext.compatForge = forge_compat1212_version
+
+apply from: project(':tiny-item-counters-forge').file('compat/mixin-project.gradle')

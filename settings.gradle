@@ -4,17 +4,36 @@ pluginManagement {
 			name = 'Fabric'
 			url = 'https://maven.fabricmc.net/'
 		}
-		mavenCentral()
 		gradlePluginPortal()
+		mavenCentral()
 	}
 }
 
-include 'compatStub'
-include 'compat121'
-include 'compat1212'
-include 'compat1216'
+plugins {
+	id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+}
 
-project(':compatStub').projectDir = file('compat/stub')
-project(':compat121').projectDir = file('compat/1.21')
-project(':compat1212').projectDir = file('compat/1.21.2')
-project(':compat1216').projectDir = file('compat/1.21.6')
+rootProject.name = 'tiny-item-counters'
+
+include 'tiny-item-counters-fabric'
+include 'tiny-item-counters-forge'
+
+include 'fabricCompatStub'
+include 'fabricCompat121'
+include 'fabricCompat1212'
+include 'fabricCompat1216'
+
+project(':fabricCompatStub').projectDir = file('tiny-item-counters-fabric/compat/stub')
+project(':fabricCompat121').projectDir = file('tiny-item-counters-fabric/compat/1.21')
+project(':fabricCompat1212').projectDir = file('tiny-item-counters-fabric/compat/1.21.2')
+project(':fabricCompat1216').projectDir = file('tiny-item-counters-fabric/compat/1.21.6')
+
+include 'forgeCompatStub'
+include 'forgeCompat121'
+include 'forgeCompat1212'
+include 'forgeCompat1216'
+
+project(':forgeCompatStub').projectDir = file('tiny-item-counters-forge/compat/stub')
+project(':forgeCompat121').projectDir = file('tiny-item-counters-forge/compat/1.21')
+project(':forgeCompat1212').projectDir = file('tiny-item-counters-forge/compat/1.21.2')
+project(':forgeCompat1216').projectDir = file('tiny-item-counters-forge/compat/1.21.6')

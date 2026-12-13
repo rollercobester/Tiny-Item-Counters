@@ -1,0 +1,9 @@
+plugins {
+	id 'java'
+	id 'net.minecraftforge.gradle' version '[7.0.29,8)'
+}
+
+ext.compatMinecraft = forge_compat121_minecraft
+ext.compatForge = forge_compat121_version
+
+apply from: project(':tiny-item-counters-forge').file('compat/mixin-project.gradle')

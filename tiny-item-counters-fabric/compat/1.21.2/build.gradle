@@ -4,4 +4,4 @@ plugins {
 
 ext.compatMinecraft = '1.21.2'
 
-apply from: rootProject.file('compat/mixin-project.gradle')
+apply from: project(':tiny-item-counters-fabric').file('compat/mixin-project.gradle')

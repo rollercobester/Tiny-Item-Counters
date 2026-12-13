@@ -1,0 +1,102 @@
+plugins {
+	id 'java'
+	id 'net.minecraftforge.gradle' version '[7.0.29,8)'
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+	archivesName = 'tiny-item-counters-forge'
+}
+
+java {
+	sourceCompatibility = JavaVersion.VERSION_21
+	targetCompatibility = JavaVersion.VERSION_21
+	withSourcesJar()
+}
+
+minecraft {
+	mappings channel: 'official', version: minecraft_version
+	runs {
+		configureEach {
+			workingDir = layout.projectDirectory.dir('run')
+			args '--mixin.config=tiny-item-counters.compat121.mixins.json',
+				'--mixin.config=tiny-item-counters.compat1212.mixins.json',
+				'--mixin.config=tiny-item-counters.compat1216.mixins.json'
+		}
+		register('client')
+	}
+}
+
+repositories {
+	minecraft.mavenizer(it)
+	maven fg.forgeMaven
+	maven fg.minecraftLibsMaven
+	mavenCentral()
+}
+
+dependencies {
+	implementation minecraft.dependency("net.minecraftforge:forge:${minecraft_version}-${forge_version}")
+}
+
+def versionMixinProjects = [':forgeCompat121', ':forgeCompat1212', ':forgeCompat1216']
+
+versionMixinProjects.each { path ->
+	sourceSets.main.runtimeClasspath += project(path).sourceSets.main.output
+}
+
+processResources {
+	inputs.property 'version', project.version
+
+	filesMatching('META-INF/mods.toml') {
+		expand 'version': project.version
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	options.encoding = 'UTF-8'
+	options.release = 21
+}
+
+jar {
+	manifest {
+		attributes(
+			'MixinConfigs': 'tiny-item-counters.compat121.mixins.json,tiny-item-counters.compat1212.mixins.json,tiny-item-counters.compat1216.mixins.json',
+			'Implementation-Version': project.version
+		)
+	}
+
+	from(rootProject.file('LICENSE')) {
+		rename { "${it}_${project.base.archivesName}" }
+	}
+}
+
+gradle.projectsEvaluated {
+	def compatJars = versionMixinProjects.collect { project(it).tasks.named('jar') }
+
+	tasks.named('jar') {
+		destinationDirectory = layout.buildDirectory.dir('tmp/baseJar')
+	}
+
+	tasks.register('mergeVersionMixins', Zip) {
+		group = 'build'
+		description = 'One jar for every 1.21 minor, with a conditional mixin per break.'
+		dependsOn tasks.named('jar'), compatJars
+		from({ zipTree(tasks.named('jar').get().archiveFile) })
+		compatJars.each { compatJar ->
+			from({ zipTree(compatJar.get().archiveFile) }) {
+				include 'qoby/tiny_item_counters/mixin/**'
+				include '**/*compat*.mixins.json'
+				exclude 'META-INF/**'
+			}
+		}
+		duplicatesStrategy = DuplicatesStrategy.FAIL
+		destinationDirectory = layout.buildDirectory.dir('libs')
+		archiveFileName = tasks.named('jar').flatMap { it.archiveFileName }
+	}
+
+	tasks.named('assemble') {
+		dependsOn tasks.named('mergeVersionMixins')
+	}
+}
