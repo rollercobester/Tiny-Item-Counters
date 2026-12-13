@@ -40,6 +40,12 @@ repositories {
 
 dependencies {
 	implementation minecraft.dependency("net.minecraftforge:forge:${minecraft_version}-${forge_version}")
+
+	// Minecraft and Forge ship jopt-simple 5.0.4, but a transitive dependency asks for
+	// 6.0, and Gradle picks the newer one. 6.0 does not provide the jopt.simple module
+	// modlauncher requires, so the client fails with "Module jopt.simple not found".
+	// Forge's MDK pins it the same way.
+	implementation('net.sf.jopt-simple:jopt-simple:5.0.4') { version { strictly '5.0.4' } }
 }
 
 def versionMixinProjects = [':forgeCompat121', ':forgeCompat1212', ':forgeCompat1216']
