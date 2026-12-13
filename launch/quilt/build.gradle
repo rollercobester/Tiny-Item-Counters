@@ -1,0 +1,121 @@
+plugins {
+	// 26.1+ is unobfuscated, same plugin as the mod project.
+	id 'net.fabricmc.fabric-loom' version '1.20.2'
+}
+
+apply from: '../catalog.gradle'
+
+repositories {
+	maven {
+		name = 'Terraformers'
+		url = 'https://maven.terraformersmc.com/'
+	}
+	maven {
+		name = 'Quilt'
+		url = 'https://maven.quiltmc.org/repository/release/'
+	}
+}
+
+configurations {
+	quiltLoader {
+		canBeConsumed = false
+		transitive = false
+	}
+	quiltMods {
+		canBeConsumed = false
+		transitive = false
+	}
+	fabricLoaderFiles {
+		canBeConsumed = false
+	}
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${launchMc}"
+	// Loom sets up the game from the Fabric Loader dependency. runGame swaps it for
+	// Quilt Loader on the classpath.
+	implementation "net.fabricmc:fabric-loader:${launchLoader}"
+
+	// Quilt Loader bundles some libraries and loads these from the classpath. The list
+	// is Quilt's own launch profile for loader 0.30.2:
+	// https://meta.quiltmc.org/v3/versions/loader/<minecraft>/<loader>/profile/json
+	quiltLoader "org.quiltmc:quilt-loader:${launchQuiltLoader}"
+	quiltLoader 'org.quiltmc:quilt-json5:1.0.4+final'
+	quiltLoader 'org.quiltmc:quilt-config:1.3.3'
+	quiltLoader 'net.fabricmc:sponge-mixin:0.17.4+mixin.0.8.7'
+	quiltLoader 'org.ow2.asm:asm:9.10.1'
+	quiltLoader 'org.ow2.asm:asm-analysis:9.10.1'
+	quiltLoader 'org.ow2.asm:asm-commons:9.10.1'
+	quiltLoader 'org.ow2.asm:asm-tree:9.10.1'
+	quiltLoader 'org.ow2.asm:asm-util:9.10.1'
+
+	quiltMods "net.fabricmc.fabric-api:fabric-api:${launchFabricApi}"
+	quiltMods "com.terraformersmc:modmenu:${launchModMenu}"
+	// The Fabric loader version Loom resolves; its files are taken off the classpath.
+	fabricLoaderFiles "net.fabricmc:fabric-loader:${launchLoader}"
+}
+
+def launcher = javaToolchains.launcherFor {
+	languageVersion = JavaLanguageVersion.of(25)
+}
+
+def modJarPath = findProperty('modJar')?.toString()
+def runDirectory = layout.projectDirectory.dir("runs/${launchMc}")
+
+// Quilt Loader does not read Fabric's -Dfabric.addMods, so the mods go in the
+// instance's mods folder, the way a player installs them.
+tasks.register('installMods', Sync) {
+	group = 'launch'
+	description = "Copy the Fabric jar, Fabric API, and Mod Menu into the ${launchMc} Quilt instance."
+	into runDirectory.dir('mods')
+	from(configurations.named('quiltMods'))
+	if (modJarPath) {
+		from(file(modJarPath)) {
+			rename { 'tiny-item-counters.jar' }
+		}
+	}
+}
+
+// Loom's production task keeps its classpath and main class internal.
+def internalProperty = { task, String getter ->
+	def method = net.fabricmc.loom.task.prod.AbstractProductionRunTask.getDeclaredMethod(getter)
+	method.accessible = true
+	method.invoke(task)
+}
+
+// The production task looks up downloadAssets from its constructor, and Loom registers
+// that task during afterEvaluate.
+afterEvaluate {
+	tasks.register('runGame', net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+		group = 'launch'
+		description = "Launch production Minecraft ${launchMc} with Quilt Loader, Fabric API, and Mod Menu."
+
+		def modFile = modJarPath ? file(modJarPath) : null
+		dependsOn tasks.named('installMods')
+		// Nothing on -Dfabric.addMods; installMods put the mods in the mods folder.
+		mods.setFrom([])
+
+		// Swap Fabric Loader and its libraries for Quilt Loader's. Quilt's libraries go
+		// first so its Mixin and ASM win over any copy that is left.
+		def classpath = internalProperty(delegate, 'getClasspath')
+		def loomSources = new ArrayList(classpath.from)
+		def fabricLoader = configurations.named('fabricLoaderFiles')
+		classpath.setFrom(
+			configurations.named('quiltLoader'),
+			files(loomSources).filter { !fabricLoader.get().files.contains(it) }
+		)
+		internalProperty(delegate, 'getMainClass').set('org.quiltmc.loader.impl.launch.knot.KnotClient')
+		jvmArgs.addAll('-XX:+UnlockDiagnosticVMOptions', '-XX:-UseBASE64Intrinsics')
+
+		minecraftVersion = launchMc
+		runDir = runDirectory
+		useXVFB = false
+		javaLauncher = launcher
+
+		doFirst {
+			if (modFile == null || !modFile.isFile()) {
+				throw new GradleException("Pass -PmodJar pointing at the built Fabric jar. From the repo root: ./launch.sh quilt ${launchMc}")
+			}
+		}
+	}
+}

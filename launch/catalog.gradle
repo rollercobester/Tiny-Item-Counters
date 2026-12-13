@@ -8,7 +8,7 @@ if (!requested) {
 
 def entry = catalog.getProperty(requested)
 if (entry == null) {
-	def known = catalog.stringPropertyNames().findAll { it != 'loader' }.sort()
+	def known = catalog.stringPropertyNames().findAll { !(it in ['loader', 'quilt_loader']) }.sort()
 	throw new GradleException("No launch data for Minecraft ${requested}. Known versions: ${known.join(', ')}")
 }
 
@@ -19,3 +19,4 @@ ext.launchModMenu = bits[1]
 ext.launchForge = bits.length > 2 ? bits[2] : '-'
 ext.launchNeoForge = bits.length > 3 ? bits[3] : '-'
 ext.launchLoader = catalog.getProperty('loader')
+ext.launchQuiltLoader = catalog.getProperty('quilt_loader')

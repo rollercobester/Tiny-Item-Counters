@@ -8,7 +8,7 @@ catalog="$ROOT/launch/versions.properties"
 
 usage() {
 	cat <<EOF
-Usage: ./launch.sh <fabric|forge|neoforge> <version> [--no-build]
+Usage: ./launch.sh <fabric|quilt|forge|neoforge> <version> [--no-build]
        ./launch.sh --list
 
 Builds the merged jar, then launches that Minecraft version with the loader
@@ -19,6 +19,7 @@ Examples:
   ./launch.sh fabric 26.1
   ./launch.sh forge 26.4
   ./launch.sh neoforge 26.2
+  ./launch.sh quilt 26.2
   ./launch.sh fabric 26.4 --no-build
 EOF
 }
@@ -26,10 +27,12 @@ EOF
 list_versions() {
 	local loader
 	loader=$(awk -F= '$1=="loader" { print $2 }' "$catalog")
-	printf 'Fabric loader: %s\n\n' "$loader"
+	quilt_loader=$(awk -F= '$1=="quilt_loader" { print $2 }' "$catalog")
+	printf 'Fabric loader: %s\n' "$loader"
+	printf 'Quilt loader:  %s (runs the Fabric jar with the same Fabric API and Mod Menu)\n\n' "$quilt_loader"
 	printf '%-10s %-22s %-16s %-12s %s\n' VERSION FABRIC_API MODMENU FORGE NEOFORGE
 	awk -F= '
-		$1 == "" || $1 ~ /^#/ || $1 == "loader" { next }
+		$1 == "" || $1 ~ /^#/ || $1 == "loader" || $1 == "quilt_loader" { next }
 		{
 			n = split($2, bits, "|")
 			forge = (n >= 3 && bits[3] != "-" ? bits[3] : "(none)")
@@ -79,9 +82,9 @@ for arg in "$@"; do
 		--no-build)
 			no_build=1
 			;;
-		fabric|forge|neoforge)
+		fabric|quilt|forge|neoforge)
 			if [[ -n "$loader" ]]; then
-				echo "Pass one loader: fabric, forge, or neoforge." >&2
+				echo "Pass one loader: fabric, quilt, forge, or neoforge." >&2
 				usage >&2
 				exit 1
 			fi
@@ -126,6 +129,11 @@ if [[ "$loader" == fabric ]]; then
 	project=tiny-item-counters-fabric
 	task=runGame
 	launch_dir="$ROOT/launch/fabric"
+elif [[ "$loader" == quilt ]]; then
+	# Quilt Loader runs the Fabric jar.
+	project=tiny-item-counters-fabric
+	task=runGame
+	launch_dir="$ROOT/launch/quilt"
 elif [[ "$loader" == neoforge ]]; then
 	project=tiny-item-counters-neoforge
 	task=runClient
