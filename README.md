@@ -14,7 +14,7 @@ Minecraft 26.x is the `26` branch.
 
 | Loader | Project |
 | --- | --- |
-| Fabric | `tiny-item-counters-fabric` |
+| Fabric and Quilt | `tiny-item-counters-fabric` |
 | Forge | `tiny-item-counters-forge` |
 | NeoForge | `tiny-item-counters-neoforge` |
 
@@ -31,6 +31,11 @@ Fabric:
 
 1. Install [Fabric Loader](https://fabricmc.net/use/) and [Fabric API](https://modrinth.com/mod/fabric-api) for Minecraft 1.21 through 1.21.11
 2. Place `tiny-item-counters-fabric`'s jar in your `.minecraft/mods` folder
+
+Quilt:
+
+1. Install [Quilt Loader](https://quiltmc.org/en/install/) 0.30.2 or newer and [Fabric API](https://modrinth.com/mod/fabric-api) for Minecraft 1.21 through 1.21.11
+2. Place `tiny-item-counters-fabric`'s jar in your `.minecraft/mods` folder. Quilt runs the Fabric jar; there is no separate Quilt jar.
 
 Forge:
 
@@ -52,12 +57,13 @@ Fabric's jar is `tiny-item-counters-fabric/build/libs/tiny-item-counters-v1.0.2-
 
 ## Testing
 
-`./launch.sh` builds the merged jar and launches that Minecraft version with the loader and the dependencies that version needs (Fabric API and Mod Menu, or the Forge or NeoForge build for that minor). Each version keeps its own game directory, so worlds and options stay put between launches.
+`./launch.sh` builds the merged jar and launches that Minecraft version with the loader and the dependencies that version needs (Fabric API and Mod Menu, or the Forge or NeoForge build for that minor). `quilt` launches the Fabric jar on Quilt Loader with the same Fabric API and Mod Menu builds, with everything installed in the instance's `mods` folder. Each version keeps its own game directory, so worlds and options stay put between launches.
 
 ```bash
 ./launch.sh fabric 1.21.4
 ./launch.sh forge 1.21.6
 ./launch.sh neoforge 1.21.1
+./launch.sh quilt 1.21.1
 ./launch.sh --list
 ./launch.sh fabric 1.21.4 --no-build
 ```
