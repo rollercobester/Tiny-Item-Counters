@@ -35,6 +35,16 @@ public abstract class GuiGraphicsMixin1216 {
         return (float) half / guiScale;
     }
 
+    /**
+     * Half a GUI pixel is a whole screen pixel only when the GUI scale is even.
+     * On odd scales it lands between pixels and the glyphs stretch, so snap to the
+     * nearest screen pixel.
+     */
+    @Unique
+    private static float tinyItemCounters$snapToScreenPixel(float guiPixels, int guiScale) {
+        return Math.round(guiPixels * guiScale) / (float) guiScale;
+    }
+
     @Unique
     private static int tinyItemCounters$getGuiScale() {
         int guiScale = Minecraft.getInstance().getWindow().getGuiScale();
@@ -46,9 +56,9 @@ public abstract class GuiGraphicsMixin1216 {
     }
 
     /**
-     * 1.21.6+: replaces renderItemCount. Cancels vanilla draw and redraws scaled.
-     * Anchor is fixed at slot bottom-right (x+17, y+17); drawX/drawY are derived
-     * from it.
+     * 1.21.6+: replaces renderItemCount. Vanilla draws at (x + 17 - width, y + 9).
+     * Draw one GUI pixel up-left of that and scale around the text's own
+     * bottom-right, matching the 26 branch.
      */
     @Inject(method = "renderItemCount(Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;IILjava/lang/String;)V", at = @At("HEAD"), cancellable = true)
     private void tinyItemCounters$renderCountScaled(Font font, ItemStack stack, int x, int y, String countText,
@@ -65,14 +75,17 @@ public abstract class GuiGraphicsMixin1216 {
         int guiScale = tinyItemCounters$getGuiScale();
         float scale = tinyItemCounters$computeScale(guiScale);
 
-        float anchorX = x + 17;
-        float anchorY = y + 17;
-
-        int drawX = Math.round(anchorX) - font.width(text) - 2;
-        int drawY = Math.round(anchorY) - font.lineHeight - 1;
+        int textWidth = font.width(text);
+        int drawX = x + 16 - textWidth;
+        int drawY = y + 8;
+        float anchorX = drawX + textWidth;
+        float anchorY = drawY + font.lineHeight;
+        float nudgeX = tinyItemCounters$snapToScreenPixel(0f, guiScale);
+        float nudgeY = tinyItemCounters$snapToScreenPixel(-0.5f, guiScale);
 
         Matrix3x2fStack matrices = pose();
         matrices.pushMatrix();
+        matrices.translate(nudgeX, nudgeY);
         matrices.translate(anchorX, anchorY);
         matrices.scale(scale, scale);
         matrices.translate(-anchorX, -anchorY);

@@ -31,6 +31,12 @@ public abstract class GuiGraphicsMixin121 {
     @Unique
     private boolean tinyItemCounters$barScaleActive = false;
 
+    @Unique
+    private int tinyItemCounters$slotX;
+
+    @Unique
+    private int tinyItemCounters$slotY;
+
     /**
      * Clean scale = ceil(guiScale/2) / guiScale. Smallest clean scale above 50%.
      * Examples: 2->50%, 3->66%, 4->50%, 5->60%, 6->50%, 7->57%
@@ -41,6 +47,16 @@ public abstract class GuiGraphicsMixin121 {
             return 0.5f;
         int half = (int) Math.ceil(guiScale / 2.0);
         return (float) half / guiScale;
+    }
+
+    /**
+     * Half a GUI pixel is a whole screen pixel only when the GUI scale is even.
+     * On odd scales it lands between pixels and the glyphs stretch, so snap to the
+     * nearest screen pixel.
+     */
+    @Unique
+    private static float tinyItemCounters$snapToScreenPixel(float guiPixels, int guiScale) {
+        return Math.round(guiPixels * guiScale) / (float) guiScale;
     }
 
     @Unique
@@ -60,6 +76,8 @@ public abstract class GuiGraphicsMixin121 {
     @Inject(method = "renderItemDecorations(Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;IILjava/lang/String;)V", at = @At("HEAD"))
     private void tinyItemCounters$pushBarScale(Font font, ItemStack stack, int x, int y, String countText,
             CallbackInfo ci) {
+        tinyItemCounters$slotX = x;
+        tinyItemCounters$slotY = y;
         if (!stack.isBarVisible())
             return;
         if (!TinyItemCountersConfig.shrinkDurabilityBar)
@@ -108,8 +126,15 @@ public abstract class GuiGraphicsMixin121 {
             return result;
         }
 
-        float anchorX = x + font.width(text) - 2;
-        float anchorY = y + font.lineHeight - 3;
+        int textWidth = font.width(text);
+        // Vanilla draws at (slotX + 17 - width, slotY + 9). Same placement as 26:
+        // one GUI pixel up-left, scaled around the text's own bottom-right.
+        int drawX = tinyItemCounters$slotX + 16 - textWidth;
+        int drawY = tinyItemCounters$slotY + 8;
+        float anchorX = drawX + textWidth;
+        float anchorY = drawY + font.lineHeight;
+        float nudgeX = tinyItemCounters$snapToScreenPixel(0f, guiScale);
+        float nudgeY = tinyItemCounters$snapToScreenPixel(-0.5f, guiScale);
 
         PoseStack pose = pose();
 
@@ -118,11 +143,12 @@ public abstract class GuiGraphicsMixin121 {
             pose.popPose();
 
         pose.pushPose();
+        pose.translate(nudgeX, nudgeY, 0);
         pose.translate(anchorX, anchorY, 0);
         pose.scale(scale, scale, 1f);
         pose.translate(-anchorX, -anchorY, 0);
 
-        int result = instance.drawString(font, text, x, y, color, shadow);
+        int result = instance.drawString(font, text, drawX, drawY, color, shadow);
 
         pose.popPose();
 

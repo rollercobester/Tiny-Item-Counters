@@ -37,6 +37,16 @@ public abstract class GuiGraphicsMixin1212 {
         return (float) half / guiScale;
     }
 
+    /**
+     * Half a GUI pixel is a whole screen pixel only when the GUI scale is even.
+     * On odd scales it lands between pixels and the glyphs stretch, so snap to the
+     * nearest screen pixel.
+     */
+    @Unique
+    private static float tinyItemCounters$snapToScreenPixel(float guiPixels, int guiScale) {
+        return Math.round(guiPixels * guiScale) / (float) guiScale;
+    }
+
     @Unique
     private static int tinyItemCounters$getGuiScale() {
         int guiScale = (int) Math.round(Minecraft.getInstance().getWindow().getGuiScale());
@@ -49,10 +59,9 @@ public abstract class GuiGraphicsMixin1212 {
 
     /**
      * Cancel vanilla's renderItemCount and redraw the text scaled.
-     * Vanilla: pose.translate(0,0,200), drawString at (x+19-2-font.width(text),
-     * y+9).
-     * All coordinates are in GUI pixels (1 GUI px = guiScale screen px).
-     * Changing drawX/drawY by ±1 moves by exactly 1 GUI pixel.
+     * Vanilla draws at (x + 17 - width, y + 9). Draw one GUI pixel up-left of
+     * that and scale around the text's own bottom-right, matching the 26 branch.
+     * The z translate keeps the count above the item, which this PoseStack still needs.
      */
     @Inject(method = "renderItemCount(Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;IILjava/lang/String;)V", at = @At("HEAD"), cancellable = true)
     private void tinyItemCounters$renderCountScaled(Font font, ItemStack stack, int x, int y, String countText,
@@ -68,17 +77,18 @@ public abstract class GuiGraphicsMixin1212 {
         int guiScale = tinyItemCounters$getGuiScale();
         float scale = tinyItemCounters$computeScale(guiScale);
 
-        // Scale pivot: fixed to slot bottom-right. Do not adjust for positioning.
-        float anchorX = x + 17;
-        float anchorY = y + 17;
-
-        // Draw position: tune these to reposition. Each ±1 = exactly 1 GUI pixel.
-        int drawX = Math.round(anchorX) - font.width(text) - 2;
-        int drawY = Math.round(anchorY) - font.lineHeight - 1;
+        int textWidth = font.width(text);
+        int drawX = x + 16 - textWidth;
+        int drawY = y + 8;
+        float anchorX = drawX + textWidth;
+        float anchorY = drawY + font.lineHeight;
+        float nudgeX = tinyItemCounters$snapToScreenPixel(0f, guiScale);
+        float nudgeY = tinyItemCounters$snapToScreenPixel(-0.5f, guiScale);
 
         PoseStack pose = pose();
         pose.pushPose();
         pose.translate(0, 0, 200f);
+        pose.translate(nudgeX, nudgeY, 0f);
         pose.translate(anchorX, anchorY, 0f);
         pose.scale(scale, scale, 1f);
         pose.translate(-anchorX, -anchorY, 0f);
